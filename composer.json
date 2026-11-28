@@ -1,6 +1,7 @@
 {
     "name": "uams-web/aether-reusable-content",
     "description": "Reusable content for UAMS Statamic sites, packaged as a Statamic add-on.",
+    "license": "MIT",
     "keywords": [
         "statamic",
         "statamic-addon"

@@ -37,4 +37,4 @@ php artisan vendor:publish --tag=aether-reusable-content-config
 
 ## License
 
-None declared yet. The choice waits on the general decision from UAMS legal in [`UAMS-Web/uams-statamic#261`](https://github.com/UAMS-Web/uams-statamic/issues/261).
+MIT. See [`LICENSE`](LICENSE).
