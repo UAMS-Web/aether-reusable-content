@@ -4,6 +4,8 @@ A Statamic add-on for the reusable content UAMS sites share. Reusable content is
 
 This repository holds the add-on's scaffold and its tooling. The collection and the code that serves it have not moved in yet, so the add-on registers nothing today. The decision to give reusable content its own add-on is recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
+[Requirements](#requirements) | [Installation](#installation) | [Configuration](#configuration) | [Development](#development) | [License](#license)
+
 ## Requirements
 
 - PHP 8.4 or later
