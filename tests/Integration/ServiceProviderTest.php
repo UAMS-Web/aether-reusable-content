@@ -187,5 +187,5 @@ it('registers the two scopes and the tag under the handles the fieldsets name', 
     // Expect the query scopes and the tag Statamic discovered
     expect(Scope::find('reusable_content_basic_page_only'))->not->toBeNull()
         ->and(Scope::find('reusable_content_landing_page_only'))->not->toBeNull()
-        ->and(app('statamic.tags')->has('reusable_content_entry'))->toBeTrue();
+        ->and(collect(app('statamic.tags'))->has('reusable_content_entry'))->toBeTrue();
 });
