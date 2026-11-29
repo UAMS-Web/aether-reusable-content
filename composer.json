@@ -51,11 +51,17 @@
         {
             "type": "vcs",
             "url": "https://github.com/UAMS-Web/patches-orchestra-testbench-core.git"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/UAMS-Web/patches-statamic-cms.git"
         }
     ],
     "require": {
         "php": "^8.4",
-        "statamic/cms": "^6.35"
+        "statamic/cms": "^6.35",
+        "uams-web/aether-fieldtypes": "~0.1",
+        "uams-web/aether-page-builder": "~0.1"
     },
     "require-dev": {
         "cweagans/composer-patches": "^2.0",
@@ -67,7 +73,8 @@
         "pestphp/pest-plugin-phpstan": "^5.2",
         "rector/rector": "^2.7",
         "uams-web/patches-orchestra-testbench-core": "^1.1.0",
-        "uams-web/patches-pest-plugin-mutate": "^1.4.0"
+        "uams-web/patches-pest-plugin-mutate": "^1.4.0",
+        "uams-web/patches-statamic-cms": "^1.3"
     },
     "config": {
         "sort-packages": true,
