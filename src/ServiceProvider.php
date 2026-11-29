@@ -113,6 +113,8 @@ class ServiceProvider extends AddonServiceProvider
         // The basic page set, in the same group
         if (! in_array(self::SET, $registry->handles(BlockRegistry::SET), true)) {
             $registry->registerSet(self::SET, 'aether-reusable-content::uamsweb_set_reusable_content_basic_page', [
+                // The registry's default display for the handle `reusable_content` is this same text, so removing the entry changes nothing a caller can see
+                // @pest-mutate-ignore: RemoveArrayItem
                 'display' => 'Reusable Content',
                 'instructions' => 'Add a reusable content block.',
                 'icon' => 'content-book-open',
