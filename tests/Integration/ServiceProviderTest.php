@@ -102,6 +102,58 @@ it('registers the block and set on a registry that does not hold them', function
         ->and(json_encode($registry->grouped(BlockRegistry::SET)))->toContain('aether-reusable-content::uamsweb_set_reusable_content_basic_page');
 });
 
+/**
+ * The sets the registry lists in the Reusable Content group, which is typed `mixed` by the registry.
+ *
+ * @param  string  $kind  {@see BlockRegistry::BLOCK} or {@see BlockRegistry::SET}.
+ * @return array<string, mixed> The group's sets by handle.
+ */
+function registeredSets(BlockRegistry $registry, string $kind): array
+{
+    // Read the group's `sets` entry, which the registry types as mixed
+    $sets = $registry->grouped($kind)['reusable_content']['sets'] ?? [];
+
+    /** @var array<string, mixed> $sets */
+    return $sets;
+}
+
+it('lists the block and the set in the Reusable Content group with their picker metadata', function (): void {
+    // Register on an empty registry
+    $registry = new BlockRegistry;
+    app(ServiceProvider::class, ['app' => app()])->registerWithPageBuilder($registry);
+
+    // Expect each kind to carry one group, the declared one, with the entry's picker metadata and fieldset import
+    foreach ([
+        [BlockRegistry::BLOCK, 'uamsweb_block_reusable_content_landing_page', 'aether-reusable-content::uamsweb_block_reusable_content_landing_page'],
+        [BlockRegistry::SET, 'reusable_content', 'aether-reusable-content::uamsweb_set_reusable_content_basic_page'],
+    ] as [$kind, $handle, $fieldset]) {
+        expect(array_keys($registry->grouped($kind)))->toBe(['reusable_content'])
+            ->and(registeredSets($registry, $kind)[$handle])->toBe([
+                'display' => 'Reusable Content',
+                'instructions' => 'Add a reusable content block.',
+                'icon' => 'content-book-open',
+                'fields' => [['import' => $fieldset]],
+            ]);
+    }
+});
+
+it('sorts the block and the set at order 10 within their group', function (): void {
+    // Register on a registry that already holds an entry on each side of order 10, ahead of and behind the add-on's by name
+    $registry = new BlockRegistry;
+    foreach (['registerBlock' => BlockRegistry::BLOCK, 'registerSet' => BlockRegistry::SET] as $method => $kind) {
+        $registry->{$method}('before_it', 'x::before_it', ['display' => 'Zzz', 'group' => 'reusable_content', 'order' => 9]);
+        $registry->{$method}('after_it', 'x::after_it', ['display' => 'Aaa', 'group' => 'reusable_content', 'order' => 11]);
+    }
+
+    app(ServiceProvider::class, ['app' => app()])->registerWithPageBuilder($registry);
+
+    // Expect the add-on's entry between them: order 9 and 11 would tie on order and fall back to the display name
+    expect(array_keys(registeredSets($registry, BlockRegistry::BLOCK)))
+        ->toBe(['before_it', 'uamsweb_block_reusable_content_landing_page', 'after_it'])
+        ->and(array_keys(registeredSets($registry, BlockRegistry::SET)))
+        ->toBe(['before_it', 'reusable_content', 'after_it']);
+});
+
 it('leaves the handles with a page builder that already registered them, without a refusal', function (): void {
     // Register the page builder's own copy first, as v0.1.0 does
     $registry = new BlockRegistry;
