@@ -35,3 +35,14 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Leaving the collection in the site: it would stay unavailable to any other site. Putting it in the page builder add-on: the page builder takes blocks through a registry and requires none of the add-ons that supply them, so a collection is not placed inside it. Snapshotting the synced files into the repository: the sync delivers them, so a copy would start stale.
 
 **Companion.** `UAMS-Web/uams-statamic#1608`, `UAMS-Web/aether-reusable-content#1`.
+
+## 2026-11-29: The collection's blueprints, scopes, tag, block and set move here (UAMS-Web/aether-reusable-content#5)
+
+**Decision.** The two `reusable_content` blueprints, the `ReusableContentBasicPageOnly` and `ReusableContentLandingPageOnly` scopes, the `ReusableContentEntry` tag, the block and set fieldsets and their two views move into this add-on from the site (the fieldsets and views were already in `aether-page-builder`). Every handle, scope handle and tag name is unchanged. The blueprints are served under `collections/reusable_content` with `Blueprint::addNamespace`, which needs the `statamic/cms` namespace patch. The block and set register from this add-on's provider with the page builder's `BlockRegistry`, in its `reusable_content` group, after every add-on has booted and only when the registry does not already hold the handle: `aether-page-builder` v0.1.0 still registers both with byte-identical fieldsets and views, and the registry refuses one handle with two fieldsets. The add-on's copy takes over when a page builder release drops its own. The blueprints import the page builder's `page_builder` and `article_with_sets` fieldsets by their `aether-page-builder::` handles, and `uamsweb_computed_content_usage` stays a host fieldset imported by its host handle.
+
+**Why.** UAMS-Web/uams-statamic#1608 places `reusable_content` here and has each add-on register its own blocks and sets. `uamsweb_computed_content_usage` is shared with the `tables` and `calculators` collections and read by the site's content-usage computed fields, so it moves with those, not with this add-on (the page builder's shared fieldsets follow the same rule, UAMS-Web/aether-page-builder#6).
+
+**Rejected.** Leaving the block and set in the page builder: its registry data says an entry moves out when the add-on that owns it registers it. Copying `uamsweb_computed_content_usage` into this add-on: three collections would then carry three copies of one fieldset. Moving the computed-field registrars (`ContentUsageComputedsRegistrar` and the reverse-reference classes): they serve `tables` and `calculators` too and stay with the site.
+
+**Companion.** `UAMS-Web/aether-reusable-content#5`, `UAMS-Web/uams-statamic#1622`.
+
