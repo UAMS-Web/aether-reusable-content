@@ -2,7 +2,7 @@
 
 A Statamic add-on for the reusable content UAMS sites share. Reusable content is the `reusable_content` collection and what it needs, packaged so any UAMS Statamic site can install it instead of carrying its own copy.
 
-This repository holds the add-on's scaffold and its tooling. The collection and the code that serves it have not moved in yet, so the add-on registers nothing today. The decision to give reusable content its own add-on is recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+The add-on serves the `reusable_content` collection's two blueprints (`reusable_content_basic_page` and `reusable_content_landing_page`) under their existing handles, the two query scopes and the `reusable_content_entry` tag that serve them, and the page builder's Reusable Content block and Bard set with the views that render them. The block and set are registered with [`uams-web/aether-page-builder`](https://github.com/UAMS-Web/aether-page-builder) at boot, and the page builder's `blocks.disabled` and `sets.disabled` config lists can turn either off by handle. A view of the same name in the host's `resources/views` wins over the add-on's. The decision to give reusable content its own add-on is recorded in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 [Requirements](#requirements) | [Installation](#installation) | [Configuration](#configuration) | [Development](#development) | [License](#license)
 
@@ -10,6 +10,9 @@ This repository holds the add-on's scaffold and its tooling. The collection and 
 
 - PHP 8.4 or later
 - Statamic 6.35 or later
+- [`uams-web/aether-page-builder`](https://github.com/UAMS-Web/aether-page-builder), which provides the `aether_page_builder` and `aether_article_with_sets` fieldtypes the blueprints use, and the registry the block and set register with. A page builder release that still ships the same block and set (v0.1.0 does, with identical fieldsets and views) keeps the handles, and this add-on registers its own copy only when the registry does not hold them.
+- A host fieldset named `uamsweb_computed_content_usage`, which both blueprints import by that handle for their read-only `in_use` and `used_by` fields. It is shared with the `tables` and `calculators` collections and stays in the host. The add-on's tests use a stub copy under `tests/fixtures/host-fieldsets`.
+- The `statamic/cms` patch `statamic-blueprint-namespace-slash.patch` from [`uams-web/patches-statamic-cms`](https://github.com/UAMS-Web/patches-statamic-cms), until statamic/cms#15881 ships: without it, listing the collection's blueprints from the add-on fails with "Undefined array key 0".
 
 ## Installation
 
@@ -21,7 +24,7 @@ The package is not on Packagist yet, so until it is listed the install needs the
 
 ## Configuration
 
-The add-on ships `config/aether-reusable-content.php`, which has no settings yet. A host publishes it to its own `config/` directory with:
+The add-on ships `config/aether-reusable-content.php`, which has no settings yet. The collection itself, its fields and its routes stay in the host's content and `config/statamic/` files. A host publishes it to its own `config/` directory with:
 
 ```bash
 php artisan vendor:publish --tag=aether-reusable-content-config
@@ -37,4 +40,4 @@ php artisan vendor:publish --tag=aether-reusable-content-config
 
 ## License
 
-None declared yet. The choice waits on the general decision from UAMS legal in [`UAMS-Web/uams-statamic#261`](https://github.com/UAMS-Web/uams-statamic/issues/261).
+MIT. See [`LICENSE`](LICENSE).

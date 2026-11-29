@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\ReusableContent\Tests;
 
 use Illuminate\Foundation\Application;
+use ReflectionClass;
+use Statamic\Facades\Fieldset;
 use Statamic\Testing\AddonTestCase;
+use UAMSWeb\Aether\PageBuilder\ServiceProvider as PageBuilderServiceProvider;
 use UAMSWeb\Aether\ReusableContent\ServiceProvider;
 
 /**
@@ -20,6 +23,42 @@ abstract class TestCase extends AddonTestCase
      * @var string Class name of this add-on's service provider.
      */
     protected string $addonServiceProvider = ServiceProvider::class;
+
+    /**
+     * Register the page builder add-on this one requires, before this add-on's own provider.
+     *
+     * A host registers it through Statamic's add-on discovery, which Testbench does not
+     * extend to the dependencies of the package under test. This add-on's provider fills
+     * the page builder's block registry, so that provider has to be booted too.
+     *
+     * @param  Application  $app  The application being configured.
+     * @return list<class-string> The providers Testbench registers.
+     */
+    #[\Override]
+    protected function getPackageProviders($app): array
+    {
+        // Put the page builder ahead of the add-on, whose boot reads its registry
+        /** @var list<class-string> $providers */
+        $providers = parent::getPackageProviders($app);
+
+        return [PageBuilderServiceProvider::class, ...$providers];
+    }
+
+    /**
+     * Serve the page builder's fieldsets as `aether-page-builder::<handle>`, as a host does.
+     *
+     * The namespace comes from the add-on's discovery, which Testbench runs only for the
+     * package under test, so it is added here from the dependency's own folder.
+     */
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Point the fieldset namespace at the installed page builder's folder
+        $root = dirname((string) new ReflectionClass(PageBuilderServiceProvider::class)->getFileName(), 2);
+        Fieldset::addNamespace('aether-page-builder', $root.'/resources/fieldsets');
+    }
 
     /**
      * Give each parallel worker its own license-check cache, after Statamic's
