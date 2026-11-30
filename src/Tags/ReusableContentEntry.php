@@ -18,7 +18,7 @@ use Statamic\Tags\Tags;
  * resolves to the page's value of the same name, and the `scope` parameter that
  * would prevent that does not accept an entry. So this tag reads the fields
  * first, and the template still loops the entry inside it, which keeps the
- * entry's own values (such as its computeds) in reach of the inner partials.
+ * entry's own values (such as its computed values) in reach of the inner partials.
  * Both keys are always returned, so a nested reference never sees the values of
  * the reference around it.
  *
