@@ -1,17 +1,15 @@
-Replace this paragraph with what the add-on does and who it is for.
+Aether Reusable Content is a Statamic add-on for the reusable content that UAMS sites share. Editors write a piece of content once, as an entry in the `reusable_content` collection, and place it on many pages through the page builder's Reusable Content block or Bard set. It is for editors who maintain shared content and for developers who install the add-on on a UAMS Statamic site.
 
-This wiki holds the documentation: a walkthrough, task guides by role, the reference, and troubleshooting. The [README](https://github.com/UAMS-Web/aether-reusable-content#readme) keeps an overview, the requirements and installation.
-
-The pages in this folder are skeletons, one per page shape the `github-wiki` skill describes. Copy each, fill it in, rename it for its subject, and keep Home, the sidebar and the footer listing the same pages under the same labels.
+This wiki holds the documentation: a walkthrough, a task guide, the reference, and troubleshooting. The [README](https://github.com/UAMS-Web/aether-reusable-content#readme) keeps an overview, the requirements and installation.
 
 ## Getting started
 
 - [Installation (README)](https://github.com/UAMS-Web/aether-reusable-content#installation): add the package to a Statamic install.
-- [Walkthrough](Walkthrough.md): a first use of the add-on, from nothing to a visible result.
+- [Walkthrough](Walkthrough.md): create a reusable entry and show it on a page.
 
 ## Guides
 
-- [Task guide](Task-guide.md): one task, the steps, and the reference it used.
+- [Task guide](Task-guide.md): reuse one entry on several pages, and change it in one place.
 
 ## Troubleshooting
 
@@ -19,7 +17,7 @@ The pages in this folder are skeletons, one per page shape the `github-wiki` ski
 
 ## Reference
 
-- [Reference](Reference.md): every setting, tag, command or permission of one area.
+- [Reference](Reference.md): the collection, blueprints, query scopes, tag, block, set, views and configuration.
 
 ## Project
 
