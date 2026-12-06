@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use UAMSWeb\Aether\ReusableContent\ServiceProvider;
 use UAMSWeb\Aether\ReusableContent\Tests\Unit\Arch\ForbiddenCalls;
 
 /**
@@ -10,22 +9,16 @@ use UAMSWeb\Aether\ReusableContent\Tests\Unit\Arch\ForbiddenCalls;
  * sees a known violation, because a rule that matches nothing (a namespace misspelled, a class moved)
  * passes and reads as proof.
  *
+ * No rule forbids `App` classes: `arch()` resolves installed symbols only, and an add-on has no
+ * `App` class installed, so such a rule passes whatever `src/` references and cannot be given a
+ * control that fails.
+ *
  * `arch()` reads direct references only: a class name built in a string, or reached by dynamic
  * dispatch, is not seen, and a green result is not a behavior guarantee.
  *
  * @command  vendor/bin/pest tests/Unit/ArchTest.php
  */
 const SRC_NAMESPACE = 'UAMSWeb\Aether\ReusableContent';
-
-// An add-on is installed into many sites and must not reach into any one site's own classes
-arch('the add-on uses no class from the host site')
-    ->expect(SRC_NAMESPACE)
-    ->not->toUse('App');
-
-// Control: the matcher sees a namespace-prefix reference where one is made
-arch('the host-site rule sees a namespace prefix where one is used')
-    ->expect(ServiceProvider::class)
-    ->toUse('Statamic');
 
 // Shipped code makes no network call, no unmanaged file write and no debug or shell call
 arch('the add-on makes no debugging, shell, network or file-write call')
