@@ -46,3 +46,12 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 **Companion.** `UAMS-Web/aether-reusable-content#5`, `UAMS-Web/uams-statamic#1622`.
 
+## 2026-12-07: Suggest `aether-tables` and `aether-clinical`, require neither (UAMS-Web/aether-reusable-content#54)
+
+**Decision.** `composer.json` suggests `uams-web/aether-tables` and `uams-web/aether-clinical`, each with its reason, and the README and the wiki's reference say a host needs each one for reusable content entries holding the `table` Bard set or the three Find-a-Doc blocks (`uamsweb_block_fad_clinical_resources`, `uamsweb_block_fad_expertise`, `uamsweb_block_fad_locations`). Neither is required.
+
+**Why.** The two blueprints offer whatever the page builder's registry holds. `aether-page-builder` v0.4.0 stopped registering the three Find-a-Doc blocks, which `aether-clinical` v0.4.0 or later registers, and v0.5.0 stopped registering the `table` set, which `aether-tables` v0.4.0 or later registers. A host without them loses the set and blocks from the reusable content pickers, and entries already holding them have nothing registered to edit or render them with. `suggest` is printed by Composer at install, where a README note is not read. The content that motivates it is small: in `UAMS-Web/wordpress-importer-exports` at `c78e3a8`, 18 of the 296 WordPress reusable blocks (`wp_block`, imported into `reusable_content`) hold a core `table` block and none holds a Find-a-Doc block. Those are WordPress source blocks; how the importer turns a `table` block into Statamic content was not read.
+
+**Rejected.** Requiring both: the blueprints work without them, and a host with no table or Find-a-Doc content would install two add-ons it does not use. Documenting only: Composer would not mention either add-on at install.
+
+**Companion.** `UAMS-Web/aether-reusable-content#54`, `UAMS-Web/aether-reusable-content#52`, `UAMS-Web/aether-reusable-content#47`.
