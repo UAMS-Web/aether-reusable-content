@@ -1,4 +1,4 @@
-Written against v0.1.2.
+Written against v0.2.0.
 
 By the end of this page you will have one reusable content entry shown on a page through the page builder's Reusable Content block. The same steps apply to the Bard set, which is noted where it differs.
 

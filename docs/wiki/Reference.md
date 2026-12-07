@@ -1,4 +1,4 @@
-Written against v0.1.2.
+Written against v0.2.0.
 
 What the add-on provides, by handle. The add-on has no settings yet: `config/aether-reusable-content.php` holds none, and the collection itself, its fields and its routes stay in the host site's content and `config/statamic/` files.
 
