@@ -20,6 +20,12 @@
         {
             "filename": "**/tests/fixtures/host-fieldsets/**",
             "words": ["transclude", "transcluded"]
+        },
+        // The test lists the page builder's block handles as it registers them, and
+        // `uamsweb_block_livewhale` names the LiveWhale calendar block: a handle, not prose.
+        {
+            "filename": "**/tests/Integration/PageBuilderOfferingsTest.php",
+            "words": ["livewhale"]
         }
     ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes
