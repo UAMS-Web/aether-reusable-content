@@ -1,4 +1,4 @@
-Written against v0.1.2.
+Written against v0.2.0.
 
 One piece of content, such as a notice or a call to action, has to appear on many pages and stay identical on all of them.
 
