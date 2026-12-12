@@ -6,23 +6,27 @@ use Statamic\Facades\Blueprint;
 use Statamic\Facades\Fieldset;
 use Statamic\Fields\Blueprint as StatamicBlueprint;
 use Statamic\Fields\Field;
+use Statamic\Fields\Fields;
+use Statamic\Fields\FieldsetRecursionStack;
 use Statamic\Fields\Fieldtype;
+use UAMSWeb\Aether\Geography\ServiceProvider as GeographyServiceProvider;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\PageBuilder\DefaultRegistrations;
 use UAMSWeb\Aether\PageBuilder\Fieldtypes\ArticleWithSets;
 use UAMSWeb\Aether\PageBuilder\Fieldtypes\PageBuilder;
+use UAMSWeb\Aether\Shared\ServiceProvider as SharedServiceProvider;
 
 /**
- * The handles a blueprint field offers in its picker, sorted.
+ * The sets a blueprint field offers in its picker, keyed by handle.
  *
  * `aether_article_with_sets` and `aether_page_builder` take their `sets` from the page
  * builder's registry when the config is read, grouped as `group => ['sets' => [handle => ...]]`.
  *
  * @param  string  $blueprint  The `reusable_content` blueprint handle.
  * @param  string  $field  The field handle.
- * @return list<string> The offered handles.
+ * @return array<string, mixed> The offered sets' config.
  */
-function offeredHandles(string $blueprint, string $field): array
+function offeredSets(string $blueprint, string $field): array
 {
     // Read the field the blueprint serves
     $served = Blueprint::in('collections/reusable_content')->get($blueprint);
@@ -37,19 +41,47 @@ function offeredHandles(string $blueprint, string $field): array
         throw new LogicException("Field {$field} on blueprint {$blueprint} has no fieldtype.");
     }
 
-    // Flatten the groups into one sorted list of handles
+    // Flatten the groups into one list of sets
     $groups = $fieldtype->config('sets');
-    $handles = [];
+    $offered = [];
     foreach (is_array($groups) ? $groups : [] as $group) {
         $sets = is_array($group) && is_array($group['sets'] ?? null) ? $group['sets'] : [];
-        foreach (array_keys($sets) as $handle) {
-            $handles[] = (string) $handle;
+        foreach ($sets as $handle => $set) {
+            $offered[(string) $handle] = $set;
         }
     }
 
-    sort($handles);
+    ksort($offered);
 
-    return $handles;
+    return $offered;
+}
+
+/**
+ * The handles of the offered sets that load no fields, because a fieldset they name is missing.
+ *
+ * @param  array<string, mixed>  $sets  The offered sets, as {@see offeredSets()} returns them.
+ * @return array<string, string> Each failing handle with the reason.
+ */
+function unresolvedSets(array $sets): array
+{
+    $failures = [];
+    foreach ($sets as $handle => $set) {
+        $fields = is_array($set) && is_array($set['fields'] ?? null) ? $set['fields'] : [];
+
+        // A failed load leaves its imports on Statamic's recursion stack, which would report a later set as recursive
+        app()->forgetInstance(FieldsetRecursionStack::class);
+
+        // Loading the fields follows every import, and throws on a fieldset that is not found
+        try {
+            if (new Fields($fields)->all()->isEmpty()) {
+                $failures[$handle] = 'no fields';
+            }
+        } catch (Exception $exception) {
+            $failures[$handle] = $exception->getMessage();
+        }
+    }
+
+    return $failures;
 }
 
 /**
@@ -65,8 +97,14 @@ function offeredHandles(string $blueprint, string $field): array
  * @command  vendor/bin/pest tests/Integration/PageBuilderOfferingsTest.php
  */
 beforeEach(function (): void {
-    // Give the blueprints the one host fieldset they import by its host handle
+    // Give the blueprints and sets the host fieldsets they import by their host handles
     Fieldset::setDirectory(__DIR__.'/../fixtures/host-fieldsets');
+
+    // Serve the fieldsets of the add-ons the sets import from, as a host's add-on discovery does
+    foreach (['aether-shared' => SharedServiceProvider::class, 'aether-geography' => GeographyServiceProvider::class] as $namespace => $provider) {
+        $root = dirname((string) new ReflectionClass($provider)->getFileName(), 2);
+        Fieldset::addNamespace($namespace, $root.'/resources/fieldsets');
+    }
 
     // Do what the page builder's bootAddon() does in a host, which Testbench skips for a
     // dependency: register its two fieldtypes and fill the shared registry with its shipped entries
@@ -77,7 +115,7 @@ beforeEach(function (): void {
 
 it('offers exactly these Bard sets in the basic page content field', function (): void {
     // Expect the page builder's sets plus this add-on's own `reusable_content`
-    expect(offeredHandles('reusable_content_basic_page', 'content'))->toBe([
+    expect(array_keys(offeredSets('reusable_content_basic_page', 'content')))->toBe([
         'audio', 'box', 'calculator', 'file', 'form', 'gallery', 'image', 'map', 'portrait',
         'portrait_wide', 'pull_quote', 'reusable_content', 'vimeo', 'youtube',
     ]);
@@ -85,7 +123,7 @@ it('offers exactly these Bard sets in the basic page content field', function ()
 
 it('offers exactly these blocks in the landing page builder field', function (): void {
     // Expect the page builder's blocks plus this add-on's own landing page block
-    expect(offeredHandles('reusable_content_landing_page', 'page_builder'))->toBe([
+    expect(array_keys(offeredSets('reusable_content_landing_page', 'page_builder')))->toBe([
         'uamsweb_block_action_bar', 'uamsweb_block_bio', 'uamsweb_block_button', 'uamsweb_block_call_out',
         'uamsweb_block_content', 'uamsweb_block_counter', 'uamsweb_block_cta', 'uamsweb_block_form', 'uamsweb_block_gallery', 'uamsweb_block_image_side_by_side',
         'uamsweb_block_link_list', 'uamsweb_block_livewhale', 'uamsweb_block_map', 'uamsweb_block_overlay',
@@ -93,3 +131,14 @@ it('offers exactly these blocks in the landing page builder field', function ():
         'uamsweb_block_table_of_contents',
     ]);
 });
+
+it('loads the fields of every set and block the two blueprints offer', function (string $blueprint, string $field): void {
+    // Expect every offered set to resolve the fieldsets it names
+    $sets = offeredSets($blueprint, $field);
+
+    expect($sets)->not->toBeEmpty()
+        ->and(unresolvedSets($sets))->toBe([]);
+})->with([
+    'basic page Bard sets' => ['reusable_content_basic_page', 'content'],
+    'landing page blocks' => ['reusable_content_landing_page', 'page_builder'],
+]);
