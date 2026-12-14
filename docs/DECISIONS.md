@@ -55,3 +55,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Requiring both: the blueprints work without them, and a host with no table or Find-a-Doc content would install two add-ons it does not use. Documenting only: Composer would not mention either add-on at install.
 
 **Companion.** `UAMS-Web/aether-reusable-content#54`, `UAMS-Web/aether-reusable-content#52`, `UAMS-Web/aether-reusable-content#47`.
+
+## 2026-12-14: The `statamic/cms` floor is `^6.43.2` (#87)
+
+**Decision.** `composer.json` requires `statamic/cms` `^6.43.2`, decided by the repository owner for every repository.
+
+**Why.** The lowest-version CI leg installed the locked `6.43.2`, because `uams-web/patches-statamic-cms` requires that version exactly, so the declared floor of `6.35` was never tested.
+
+**Rejected.** Keeping `^6.35` and removing the patch package in the leg: the add-on needs the blueprint-namespace patch that package carries.
+
+**Companion.** `UAMS-Web/aether-reusable-content#87`.
