@@ -89,8 +89,7 @@ jobs:
           node-version: '22'
 
       # Fails, naming the two entries, when docs/DECISIONS.md is out of order.
-      - run: node scripts/check-decision-log-order.mjs
-
+      - run: node .claude/skills/decision-log/scripts/check-decision-log-order.mjs
 
   # Not in the chain: the shared spell check (UAMS-Web/uams-claude-skills#173). It needs no PHP, and
   # `npm run spell` fails when cspell checked fewer files than `MINIMUM_FILES` in `scripts/spell.mjs`.
@@ -161,6 +160,9 @@ jobs:
       # engine-strict enforces, so `npm ci` refuses to run without this pin.
       - name: Pin npm to the engines floor
         run: npm install -g npm@^11.10.0
+
+      # The synced sweep in the chain does not read `.github/`; this one does.
+      - run: node scripts/check-no-emoji.mjs
 
       - run: npm ci
       - run: npm run test:scripts
