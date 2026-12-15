@@ -10,9 +10,9 @@ name: CI
 #
 # THE PIN. `uses:` names a release tag of the reusable workflow, never a branch, so a change to
 # the chain reaches this repository only when the tag here moves. Dependabot does not move it.
-# The chain's mutation jobs run over `mutate-paths`: a pull request mutates the PHP files it changes
-# there, and a push to `main`, the weekly schedule and a manual run mutate all of them. The
-# `@pest-mutate-ignore` annotations are checked by the `mutate-ignore` job that runs with them.
+# The chain's mutation jobs run over `mutate-paths`: a pull request or a push to `main` mutates the
+# PHP files it adds, changes or renames there, and the weekly schedule and a manual run mutate all of
+# them. The `@pest-mutate-ignore` annotations are checked by the `mutate-ignore` job that runs with them.
 #
 # RUN_REMOTE_CI: budget kill-switch.
 # GitHub Actions minutes bill at the organization level, one pool shared by every UAMS-Web
@@ -54,9 +54,9 @@ on:
   schedule:
     - cron: '17 6 * * 1'
 
-# A new push to a pull request cancels that pull request's stale run. Every other run gets a group of
-# its own, keyed on the commit: GitHub keeps one pending run per group and cancels it when another is
-# queued, so a shared group would let a later merge cancel an earlier merge's run.
+# A new push to a pull request cancels that pull request's stale run. Every other run is grouped by
+# commit: GitHub keeps one pending run per group and cancels it when another is queued, so one group
+# for `main` would let a later merge cancel an earlier merge's run.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
