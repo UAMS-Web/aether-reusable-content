@@ -31,12 +31,26 @@ abstract class TestCase extends AddonTestCase
      * extend to the dependencies of the package under test. This add-on's provider fills
      * the page builder's block registry, so that provider has to be booted too.
      *
+     * This method also gives each parallel worker its own add-on manifest.
+     * Testbench's workers share one application skeleton, and Testbench gives each
+     * its own `services.php` and `packages.php` but not Statamic's `addons.php`.
+     * On Windows two workers rewriting that file at once can fail with "Access is
+     * denied" (#92). Statamic reads `STATAMIC_ADDONS_CACHE` when its provider
+     * registers. Testbench calls this method before registering providers, while
+     * `getEnvironmentSetUp()` runs after they have registered.
+     *
      * @param  Application  $app  The application being configured.
      * @return list<class-string> The providers Testbench registers.
      */
     #[\Override]
     protected function getPackageProviders($app): array
     {
+        // Point Statamic's add-on manifest at this worker's file, if any
+        $manifest = self::addonsCachePath($_SERVER['TEST_TOKEN'] ?? null);
+        if ($manifest !== null) {
+            $_SERVER['STATAMIC_ADDONS_CACHE'] = $manifest;
+        }
+
         // Put the page builder ahead of the add-on, whose boot reads its registry
         /** @var list<class-string> $providers */
         $providers = parent::getPackageProviders($app);
