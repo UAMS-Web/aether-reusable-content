@@ -10,6 +10,9 @@
 // not reach source files in this repository, and whether it should is a
 // separate scope question (UAMS-Web/uams-statamic-archive#2234).
 //
+// WHY THIS COPY STAYS beside the synced `.claude/skills/writing-comments/scripts/check-no-emoji.mjs`
+// (UAMS-Web/aether-reusable-content#90): the synced sweep does not read `.github/`, and this one does.
+//
 // Two traps this implementation exists to avoid, both measured:
 //
 //   1. DECODING. A `perl -ne` scan over a code-point range matches nothing

@@ -10,11 +10,9 @@ name: CI
 #
 # THE PIN. `uses:` names a release tag of the reusable workflow, never a branch, so a change to
 # the chain reaches this repository only when the tag here moves. Dependabot does not move it.
-# `mutate: false` because the template's `src/` holds no code a mutator changes: the chain's full
-# mutation pass on a push to `main` would create no mutants and fail by design (measured:
-# `composer mutate -- --min=100` prints "0 Mutations for 0 Files created", exit 1). An add-on whose
-# `src/` has code deletes that input. With the input false the chain's `Chain result` job treats
-# the skipped `mutate` job as success and still fails on any other skipped job.
+# The chain's mutation jobs run over `mutate-paths`: a pull request or a push to `main` mutates the
+# PHP files it adds, changes or renames there, and the weekly schedule and a manual run mutate all of
+# them. The `@pest-mutate-ignore` annotations are checked by the `mutate-ignore` job that runs with them.
 #
 # RUN_REMOTE_CI: budget kill-switch.
 # GitHub Actions minutes bill at the organization level, one pool shared by every UAMS-Web
@@ -56,9 +54,11 @@ on:
   schedule:
     - cron: '17 6 * * 1'
 
-# A new push to a pull request cancels that pull request's stale run.
+# A new push to a pull request cancels that pull request's stale run. Every other run is grouped by
+# commit: GitHub keeps one pending run per group and cancels it when another is queued, so one group
+# for `main` would let a later merge cancel an earlier merge's run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -72,7 +72,6 @@ jobs:
     if: vars.RUN_REMOTE_CI != 'false'
     with:
       linux-only: true
-      mutate: false
       mutate-paths: src
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
@@ -90,8 +89,7 @@ jobs:
           node-version: '22'
 
       # Fails, naming the two entries, when docs/DECISIONS.md is out of order.
-      - run: node scripts/check-decision-log-order.mjs
-
+      - run: node .claude/skills/decision-log/scripts/check-decision-log-order.mjs
 
   # Not in the chain: the shared spell check (UAMS-Web/uams-claude-skills#173). It needs no PHP, and
   # `npm run spell` fails when cspell checked fewer files than `MINIMUM_FILES` in `scripts/spell.mjs`.
@@ -163,6 +161,9 @@ jobs:
       - name: Pin npm to the engines floor
         run: npm install -g npm@^11.10.0
 
+      # The synced sweep in the chain does not read `.github/`; this one does.
+      - run: node scripts/check-no-emoji.mjs
+
       - run: npm ci
       - run: npm run test:scripts
 
@@ -218,14 +219,16 @@ jobs:
   #   - lowest: the lowest `statamic/cms` the constraint allows, with the dependencies it needs
   #     pulled to their lowest, so an API newer than the declared floor fails here.
   #   - php85: the locked dependencies on PHP 8.5.
-  # The lowest bound is derived from the constraint in `composer.json`, never written here, so
-  # raising the floor (when code starts to need a newer `statamic/cms` API) moves this leg with it.
-  # Check names carry no version number for the same reason: the ruleset's list stays stable.
-  # Only the `statamic/cms` dependency closure is lowered; the dev tooling stays locked. The
-  # update rewrites `composer.lock` in the runner only.
+  # The floor is derived from the constraint in `composer.json`, never written here, so raising it
+  # (when code starts to need a newer `statamic/cms` API) moves this leg with it, and the leg fails
+  # if the resolved version is anything else.
+  # `uams-web/patches-statamic-cms` requires one exact `statamic/cms` version, so it is lowered in the
+  # same update: left locked, it holds `statamic/cms` at the locked version, and removed, the add-on
+  # loses a patch it needs (see README.md). Otherwise only the `statamic/cms` dependency closure is
+  # lowered and the dev tooling stays locked. The update rewrites `composer.lock` in the runner only.
   # Two jobs rather than one matrix job: a job skipped by the RUN_REMOTE_CI gate is skipped before
-  # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})` and
-  # the two required checks below would never report. Each job's `name:` is a required check.
+  # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})`.
+  # Neither job is a required check by name; the `CI` job below needs both.
   compatibility-lowest:
     name: Compatibility (lowest statamic/cms)
     runs-on: ubuntu-latest
@@ -239,10 +242,17 @@ jobs:
           php-version: '8.4'
 
       - name: Lower statamic/cms and its dependencies to their lowest allowed versions
-        run: composer update statamic/cms --prefer-lowest --with-all-dependencies --no-interaction --no-progress
+        run: composer update statamic/cms uams-web/patches-statamic-cms --prefer-lowest --with-all-dependencies --no-interaction --no-progress
 
-      - name: Show the resolved statamic/cms
-        run: composer show statamic/cms | grep -E '^(name|versions)'
+      - name: Fail unless statamic/cms resolved at the floor
+        run: |
+          floor=$(php -r '$c = json_decode(file_get_contents("composer.json"), true)["require"]["statamic/cms"] ?? ""; if (! preg_match("/^\^(\d+\.\d+\.\d+)$/", $c, $m)) { fwrite(STDERR, "No floor can be read from the constraint \"$c\"\n"); exit(1); } echo $m[1];')
+          installed=$(composer show statamic/cms --format=json | php -r 'echo ltrim(json_decode(stream_get_contents(STDIN), true)["versions"][0] ?? "", "v");')
+          echo "statamic/cms floor: $floor, resolved: $installed"
+          if [ "$installed" != "$floor" ]; then
+            echo "::error::statamic/cms resolved at $installed, not at the floor $floor"
+            exit 1
+          fi
 
       - run: composer stan
       - run: composer test
