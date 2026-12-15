@@ -72,7 +72,7 @@ it('carries neither delivered job in ci.yml', function (): void {
         ->and($workflow)->not->toContain('check-mutation-instrument.php');
 });
 
-it('leaves the chain\'s mutation checks on, over src/', function (): void {
+it("leaves the chain's mutation checks on, over src/", function (): void {
     // Read the workflow, so a change to the call there fails here
     $workflow = (string) file_get_contents(dirname(__DIR__, 2).'/.github/workflows/ci.yml');
 
