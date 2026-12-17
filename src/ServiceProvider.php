@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\ReusableContent;
 
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\View;
 use Statamic\Facades\Blueprint;
 use Statamic\Providers\AddonServiceProvider;
@@ -40,18 +41,31 @@ class ServiceProvider extends AddonServiceProvider
      * must match `vite.config.js`; the built files are committed under
      * `resources/dist`.
      *
+     * Set in the constructor, because a property default holds no executable
+     * line and coverage would report each item as uncovered.
+     *
      * @var array{input: list<string>, publicDirectory: string}
      */
-    // A property default holds no executable line, so coverage reports each item as uncovered
-    // although tests/Unit/ViteBuildTest.php pins the whole array against vite.config.js.
-    // @pest-mutate-ignore: RemoveArrayItem
-    protected $vite = [
-        'input' => [
-            'resources/js/cp.js',
-            'resources/css/cp.css',
-        ],
-        'publicDirectory' => 'resources/dist',
-    ];
+    protected $vite;
+
+    /**
+     * Set the Vite build of the Control Panel assets.
+     *
+     * @param  Application  $app  The application the provider is registered on.
+     */
+    public function __construct($app)
+    {
+        parent::__construct($app);
+
+        // Entry files and public directory, as `vite.config.js` declares them; tests/Unit/ViteBuildTest.php pins the whole array
+        $this->vite = [
+            'input' => [
+                'resources/js/cp.js',
+                'resources/css/cp.css',
+            ],
+            'publicDirectory' => 'resources/dist',
+        ];
+    }
 
     /**
      * Boot the add-on once Statamic has booted.
