@@ -13,9 +13,9 @@ Opening the collection's blueprints from the add-on fails, and the log holds:
 Undefined array key 0
 ```
 
-**Cause:** the add-on serves its blueprints from an added namespace, and unpatched `statamic/cms` fails when a collection lists blueprints from one. The fix is not in a released `statamic/cms` yet.
+**Cause:** the add-on serves its blueprints from an added namespace, and `statamic/cms` before 6.45.0, unpatched, fails when a collection lists blueprints from one.
 
-**Fix:** register the `statamic-blueprint-namespace-slash.patch` patch from `uams-web/patches-statamic-cms` in the host, as the README's requirements describe.
+**Fix:** update `statamic/cms` to 6.45.0 or later, which includes the fix (statamic/cms#15881). On an earlier version, register the `statamic-blueprint-namespace-slash.patch` patch from `uams-web/patches-statamic-cms` in the host, as the README's requirements describe.
 
 ## The Reusable Content block or set is missing from the page builder
 
