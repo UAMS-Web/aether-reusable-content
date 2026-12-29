@@ -13,15 +13,13 @@ The add-on serves the `reusable_content` collection's two blueprints (`reusable_
 - [`uams-web/aether-page-builder`](https://github.com/UAMS-Web/aether-page-builder), which provides the `aether_page_builder` and `aether_article_with_sets` fieldtypes the blueprints use, and the registry the block and set register with. A page builder release that still ships the same block and set (v0.1.0 does, with identical fieldsets and views) keeps the handles, and this add-on registers its own copy only when the registry does not hold them.
 - Suggested: [`uams-web/aether-tables`](https://github.com/UAMS-Web/aether-tables) v0.4.0 or later and [`uams-web/aether-clinical`](https://github.com/UAMS-Web/aether-clinical) v0.4.0 or later. The blueprints offer whatever sets and blocks the page builder's registry holds. From page builder v0.5.0 the `table` Bard set comes from `aether-tables`, and from v0.4.0 the `uamsweb_block_fad_clinical_resources`, `uamsweb_block_fad_expertise` and `uamsweb_block_fad_locations` blocks come from `aether-clinical`. A host whose reusable content entries hold that set or those blocks needs the matching add-on, or they leave the pickers and have nothing registered to render them.
 - A host fieldset named `uamsweb_computed_content_usage`, which both blueprints import by that handle for their read-only `in_use` and `used_by` fields. It is shared with the `tables` and `calculators` collections and stays in the host. The add-on's tests use a stub copy under `tests/fixtures/host-fieldsets`.
-- The `statamic/cms` patch `statamic-blueprint-namespace-slash.patch` from [`uams-web/patches-statamic-cms`](https://github.com/UAMS-Web/patches-statamic-cms), until statamic/cms#15881 ships: without it, listing the collection's blueprints from the add-on fails with "Undefined array key 0".
+- With `statamic/cms` before 6.45.0, the patch `statamic-blueprint-namespace-slash.patch` from [`uams-web/patches-statamic-cms`](https://github.com/UAMS-Web/patches-statamic-cms). 6.45.0 includes the fix (statamic/cms#15881). On an earlier version without the patch, listing the collection's blueprints from the add-on fails with "Undefined array key 0".
 
 ## Installation
 
 ```bash
 composer require uams-web/aether-reusable-content
 ```
-
-The package is not on Packagist yet, so until it is listed the install needs the repository added to the host's `composer.json` (see [the development guide](docs/DEVELOPMENT.md) for the path-repository form used while developing).
 
 ## Configuration
 
