@@ -65,6 +65,8 @@
     },
     "suggest": {
         "uams-web/aether-clinical": "Version 0.4 or later registers the three Find-a-Doc blocks the landing page blueprint offered from aether-page-builder before v0.4.0",
+        "uams-web/aether-map-embeds": "Registers the Map block and set the blueprints offered from aether-page-builder before v0.10.0",
+        "uams-web/aether-media-embeds": "Registers the youtube, vimeo, box and audio Bard sets and the RSS block the blueprints offered from aether-page-builder before v0.11.0",
         "uams-web/aether-tables": "Version 0.4 or later registers the table Bard set the basic page blueprint offered from aether-page-builder before v0.5.0"
     },
     "config": {

@@ -90,9 +90,12 @@ function unresolvedSets(array $sets): array
  * Both fields take their picker entries from `uams-web/aether-page-builder`'s registry, so a
  * page-builder release can add or remove one with no change here. From page-builder v0.4.0
  * the three `uamsweb_block_fad_*` blocks are registered by `aether-clinical` v0.4.0 or later,
- * and from v0.5.0 the `table` set by `aether-tables` v0.4.0 or later. Neither add-on is
- * installed here, so with page-builder v0.5.0 locked the lists hold neither. A lock move that
- * changes either list fails here and is updated on purpose.
+ * and from v0.5.0 the `table` set by `aether-tables` v0.4.0 or later. From v0.10.0 the Map
+ * block and set come from `aether-map-embeds`, and from v0.11.0 the `youtube`, `vimeo`, `box` and
+ * `audio` sets and the RSS block from `aether-media-embeds`. None of those add-ons is installed
+ * here, so with page-builder v0.13.0 locked the lists hold none of them, and hold the two
+ * embedded-form blocks page-builder v0.13.0 registers. A lock move that changes either list
+ * fails here and is updated on purpose.
  *
  * @command  vendor/bin/pest tests/Integration/PageBuilderOfferingsTest.php
  */
@@ -116,8 +119,8 @@ beforeEach(function (): void {
 it('offers exactly these Bard sets in the basic page content field', function (): void {
     // Expect the page builder's sets plus this add-on's own `reusable_content`
     expect(array_keys(offeredSets('reusable_content_basic_page', 'content')))->toBe([
-        'audio', 'box', 'calculator', 'file', 'form', 'gallery', 'image', 'map', 'portrait',
-        'portrait_wide', 'pull_quote', 'reusable_content', 'vimeo', 'youtube',
+        'calculator', 'file', 'form', 'gallery', 'image', 'portrait',
+        'portrait_wide', 'pull_quote', 'reusable_content',
     ]);
 });
 
@@ -125,10 +128,10 @@ it('offers exactly these blocks in the landing page builder field', function ():
     // Expect the page builder's blocks plus this add-on's own landing page block
     expect(array_keys(offeredSets('reusable_content_landing_page', 'page_builder')))->toBe([
         'uamsweb_block_action_bar', 'uamsweb_block_bio', 'uamsweb_block_button', 'uamsweb_block_call_out',
-        'uamsweb_block_content', 'uamsweb_block_counter', 'uamsweb_block_cta', 'uamsweb_block_form', 'uamsweb_block_gallery', 'uamsweb_block_image_side_by_side',
-        'uamsweb_block_link_list', 'uamsweb_block_livewhale', 'uamsweb_block_map', 'uamsweb_block_overlay',
-        'uamsweb_block_reusable_content_landing_page', 'uamsweb_block_rss', 'uamsweb_block_stacked',
-        'uamsweb_block_table_of_contents',
+        'uamsweb_block_content', 'uamsweb_block_counter', 'uamsweb_block_cta', 'uamsweb_block_embedded_form', 'uamsweb_block_embedded_form_module', 'uamsweb_block_form', 'uamsweb_block_gallery', 'uamsweb_block_image_side_by_side',
+        'uamsweb_block_link_list', 'uamsweb_block_livewhale', 'uamsweb_block_overlay',
+        'uamsweb_block_reusable_content_landing_page', 'uamsweb_block_stacked',
+        'uamsweb_block_table_of_contents', 'uamsweb_block_timeline',
     ]);
 });
 
