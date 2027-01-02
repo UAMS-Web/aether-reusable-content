@@ -9,7 +9,6 @@ use Statamic\Fields\Field;
 use Statamic\Fields\Fields;
 use Statamic\Fields\FieldsetRecursionStack;
 use Statamic\Fields\Fieldtype;
-use UAMSWeb\Aether\Geography\ServiceProvider as GeographyServiceProvider;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\PageBuilder\DefaultRegistrations;
 use UAMSWeb\Aether\PageBuilder\Fieldtypes\ArticleWithSets;
@@ -103,11 +102,9 @@ beforeEach(function (): void {
     // Give the blueprints and sets the host fieldsets they import by their host handles
     Fieldset::setDirectory(__DIR__.'/../fixtures/host-fieldsets');
 
-    // Serve the fieldsets of the add-ons the sets import from, as a host's add-on discovery does
-    foreach (['aether-shared' => SharedServiceProvider::class, 'aether-geography' => GeographyServiceProvider::class] as $namespace => $provider) {
-        $root = dirname((string) new ReflectionClass($provider)->getFileName(), 2);
-        Fieldset::addNamespace($namespace, $root.'/resources/fieldsets');
-    }
+    // Serve the shared fieldsets the sets import from, as a host's add-on discovery does
+    $root = dirname((string) new ReflectionClass(SharedServiceProvider::class)->getFileName(), 2);
+    Fieldset::addNamespace('aether-shared', $root.'/resources/fieldsets');
 
     // Do what the page builder's bootAddon() does in a host, which Testbench skips for a
     // dependency: register its two fieldtypes and fill the shared registry with its shipped entries
